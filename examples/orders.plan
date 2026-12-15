@@ -1,0 +1,5 @@
+QUERY PLAN
+|--SCAN orders
+|--SEARCH customers USING AUTOMATIC COVERING INDEX (region=?)
+|--SEARCH items USING COVERING INDEX idx_items_order (order_id=?)
+`--USE TEMP B-TREE FOR ORDER BY

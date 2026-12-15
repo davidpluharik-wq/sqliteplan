@@ -1,0 +1,4 @@
+QUERY PLAN
+|--SEARCH orders USING INDEX idx_orders_user (user_id=?)
+|--SEARCH items USING COVERING INDEX idx_items_order (order_id=?)
+`--SEARCH customers USING INTEGER PRIMARY KEY (rowid=?)
