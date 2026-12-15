@@ -80,6 +80,10 @@ def capture_query(db_path: str, sql: str) -> Tuple[Plan, Statistics]:
         try:
             rows = connection.execute("EXPLAIN QUERY PLAN " + sql).fetchall()
         except sqlite3.Warning as exc:
+            if "one statement" in str(exc).lower():
+                raise QueryError(
+                    "only a single SELECT/WITH statement is supported: {}".format(exc)
+                ) from exc
             raise QueryError("SQL error: {}".format(exc)) from exc
         except sqlite3.ProgrammingError as exc:
             raise QueryError(

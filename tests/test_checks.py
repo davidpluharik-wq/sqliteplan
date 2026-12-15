@@ -271,14 +271,16 @@ class QueryCaptureTests(unittest.TestCase):
         self.assertEqual(strip_leading_comments("SELECT 1"), "SELECT 1")
 
     def test_capture_indexed_lookup(self):
-        plan, stats = capture_query(self.db, "SELECT * FROM orders WHERE user_id = 1")
+        # INDEXED BY keeps the planner choice stable on tiny tables across SQLite versions.
+        sql = "SELECT * FROM orders INDEXED BY idx_orders_user WHERE user_id = 1"
+        plan, stats = capture_query(self.db, sql)
         self.assertEqual(len(plan.roots), 1)
         node = plan.roots[0]
         self.assertEqual(node.kind, "search")
         self.assertEqual(node.table, "orders")
         self.assertEqual(node.index, "idx_orders_user")
         self.assertEqual(node.equalities, 1)
-        self.assertEqual(plan.sql, "SELECT * FROM orders WHERE user_id = 1")
+        self.assertEqual(plan.sql, sql)
         self.assertEqual(plan.source, self.db)
         self.assertTrue(stats.has_stat1)
 
@@ -291,17 +293,24 @@ class QueryCaptureTests(unittest.TestCase):
         self.assertEqual(temp.temp_use, "ORDER BY")
 
     def test_capture_with_leading_comment(self):
-        plan, _stats = capture_query(self.db, "-- report\nSELECT * FROM orders WHERE user_id = 1")
+        plan, _stats = capture_query(
+            self.db,
+            "-- report\nSELECT * FROM orders INDEXED BY idx_orders_user WHERE user_id = 1",
+        )
         self.assertEqual(plan.roots[0].index, "idx_orders_user")
 
     def test_capture_with_block_comment(self):
-        plan, _stats = capture_query(self.db, "/* report */ SELECT * FROM orders WHERE user_id = 1")
+        plan, _stats = capture_query(
+            self.db,
+            "/* report */ SELECT * FROM orders INDEXED BY idx_orders_user WHERE user_id = 1",
+        )
         self.assertEqual(plan.roots[0].kind, "search")
 
     def test_capture_with_cte(self):
         plan, _stats = capture_query(
             self.db,
-            "WITH recent AS (SELECT * FROM orders WHERE user_id = 1) SELECT * FROM recent",
+            "WITH recent AS (SELECT * FROM orders INDEXED BY idx_orders_user "
+            "WHERE user_id = 1) SELECT * FROM recent",
         )
         self.assertGreaterEqual(len(plan.roots), 1)
         self.assertIn("search", [node.kind for node in plan.nodes()])
@@ -314,7 +323,9 @@ class QueryCaptureTests(unittest.TestCase):
         self.assertEqual(node.equalities, 1)
 
     def test_capture_trailing_semicolon_allowed(self):
-        plan, _stats = capture_query(self.db, "SELECT * FROM orders WHERE user_id = 1;")
+        plan, _stats = capture_query(
+            self.db, "SELECT * FROM orders INDEXED BY idx_orders_user WHERE user_id = 1;"
+        )
         self.assertEqual(plan.roots[0].index, "idx_orders_user")
 
     def test_capture_rejects_mutating_statements(self):

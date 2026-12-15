@@ -268,7 +268,11 @@ class CheckCommandTests(CliTestCase):
 
 class QueryCommandTests(CliTestCase):
     def test_query_indexed_lookup_exits_zero(self):
-        code, out, err = run_cli("query", self.db, "SELECT * FROM orders WHERE user_id = 1")
+        code, out, err = run_cli(
+            "query",
+            self.db,
+            "SELECT * FROM orders INDEXED BY idx_orders_user WHERE user_id = 1",
+        )
         self.assertEqual(code, 0)
         self.assertEqual(err, "")
         self.assertIn("QUERY PLAN", out)
@@ -293,7 +297,10 @@ class QueryCommandTests(CliTestCase):
 
     def test_query_json_shape(self):
         code, out, err = run_cli(
-            "--json", "query", self.db, "SELECT * FROM orders WHERE user_id = 1"
+            "--json",
+            "query",
+            self.db,
+            "SELECT * FROM orders INDEXED BY idx_orders_user WHERE user_id = 1",
         )
         self.assertEqual(code, 0)
         self.assertEqual(err, "")
@@ -319,7 +326,8 @@ class QueryCommandTests(CliTestCase):
         code, out, err = run_cli(
             "query",
             self.db,
-            "WITH x AS (SELECT * FROM orders WHERE user_id = 1) SELECT * FROM x",
+            "WITH x AS (SELECT * FROM orders INDEXED BY idx_orders_user "
+            "WHERE user_id = 1) SELECT * FROM x",
         )
         self.assertEqual(code, 0, out + err)
         self.assertIn("no findings", out)
