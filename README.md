@@ -1,5 +1,7 @@
 # sqliteplan
 
+[![CI](https://github.com/davidpluharik-wq/sqliteplan/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/davidpluharik-wq/sqliteplan/actions/workflows/ci.yml)
+
 Read SQLite `EXPLAIN QUERY PLAN` output offline: parse the plan tree, flag full table scans,
 temporary B-trees and automatic indexes, and attach row estimates from existing `ANALYZE`
 statistics. Python 3.9+, zero runtime dependencies (stdlib `sqlite3` only).
